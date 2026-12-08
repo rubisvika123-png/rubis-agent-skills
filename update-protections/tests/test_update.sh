@@ -27,6 +27,7 @@ check "reply guard script" 1 "$(ls "$A/scripts/require-telegram-reply.js" | wc -
 check "limit-warn mod" 1 "$(grep -c 'mods/limit-warn' "$A/start.sh")"
 check "unstick mod" 1 "$(grep -c 'mods/unstick' "$A/start.sh")"
 check "restart keeps conversation" 1 "$(grep -c 'continue-once' "$A/start.sh")"
+check "account dialog off" 1 "$(grep -c 'exec env IS_SANDBOX=1 CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 claude' "$A/start.sh")"
 check "model switched to Opus" 1 "$(grep -c -- '--model claude-opus-5' "$A/start.sh")"
 check "no Sonnet left" 0 "$(grep -c sonnet "$A/start.sh")"
 check "start.sh still valid" 0 "$(bash -n "$A/start.sh"; echo $?)"
