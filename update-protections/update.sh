@@ -136,6 +136,10 @@ if "continue-once" not in s:
         '# One-shot: a restart for an update keeps the conversation.\nCONT=()\n'
         'if [ -f "$PLUGIN_DIR/state/continue-once" ]; then rm -f "$PLUGIN_DIR/state/continue-once"; CONT=(--continue); fi\n'
         'exec env IS_SANDBOX=1 claude "${CONT[@]}" ', 1)
+# Claude Code >=2.1.339 asks in the terminal before continuing a conversation on another
+# account; an agent in tmux would hang on it silently (new Claude account after a ban, 08.12.2026).
+if "CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG" not in s:
+    s = s.replace("exec env IS_SANDBOX=1 claude", "exec env IS_SANDBOX=1 CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 claude", 1)
 # Starters cloned before 05.10.2026 launched the agent on Sonnet; the course says Opus (Vika 11.11).
 s = re.sub(r'--model\s+claude-sonnet[\w.\-]*', '--model claude-opus-5', s)
 if s != orig:
@@ -143,6 +147,7 @@ if s != orig:
     open(p, "w").write(s)
 PY
   grep -q -- "--model claude-opus-5" "$d/start.sh" && say "$name: модель — Claude Opus 5"
+  grep -q CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG "$d/start.sh" && say "$name: не зависнет на окне смены аккаунта Claude"
   bash -n "$d/start.sh" && say "$name: моды limit-warn и unstick подключены" || warn "$name: start.sh сломался — верните $d/start.sh.bak-$STAMP"
 done
 

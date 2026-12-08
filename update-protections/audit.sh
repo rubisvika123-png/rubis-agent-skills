@@ -81,6 +81,8 @@ while IFS= read -r start; do
   else
     bad "$a: нет годового входа в Claude — обычный вход надо обновлять примерно раз в месяц (claude setup-token)"
   fi
+  { grep -qs CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG "$start" || grep -qs CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG "$owner_home/.claude/settings.json"; } \
+    && ok "$a: не зависнет на окне смены аккаунта Claude" || bad "$a: зависнет на окне смены аккаунта Claude (нет CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG)"
   if grep -qs 'mods/unstick' "$start" || grep -qsE '^has_unstick_mod\(\)' "${wd_scripts[@]:-/dev/null}"; then
     ok "$a: толкач застрявших сообщений"
   else
