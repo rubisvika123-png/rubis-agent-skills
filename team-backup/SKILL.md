@@ -22,7 +22,7 @@ description: Use when the owner asks to set up, check, fix or restore the nightl
 2. Поставь rsync, если нет: `apt-get install -y rsync`.
 3. Скопируй навык: `mkdir -p ~/.agents-backup && cp scripts/*.sh ~/.agents-backup/`.
 4. Склонируй хранилище в `~/.agents-backup-repo`, авторизуясь своим GitHub-токеном
-   (тем же, что в твоих MCP-настройках; у агента на GPT он в ~/.hermes/config.yaml, раздел mcp_servers.github) через `git config --global credential.helper store`.
+   (тем же, что в твоих MCP-настройках; у агента на Google он в `~/.gemini/config/mcp_config.json`, у агента на GPT — в `~/.hermes/config.yaml`, раздел `mcp_servers.github`) через `git config --global credential.helper store`.
    Токен никогда не выводи в чат и в терминал.
    Если хранилище пустое — это нормально, первый запуск создаст первую копию.
 5. Пробный прогон: `~/.agents-backup/backup.sh --dry-run`.
@@ -37,6 +37,8 @@ description: Use when the owner asks to set up, check, fix or restore the nightl
    `30 3 * * * TB_NOTIFY_ENV=/root/<папка-техспеца>/secrets/channel.env /root/.agents-backup/backup.sh >> /root/.agents-backup/backup.log 2>&1`
    Если ты агент на GPT (Hermes) — вместо `secrets/channel.env` поставь свой `~/.hermes/.env`:
    `30 3 * * * TB_NOTIFY_ENV=/root/.hermes/.env /root/.agents-backup/backup.sh >> /root/.agents-backup/backup.log 2>&1`
+   Если ты агент на Google (Antigravity) — поставь свой `/root/google-bridge/techspec.env`:
+   `30 3 * * * TB_NOTIFY_ENV=/root/google-bridge/techspec.env /root/.agents-backup/backup.sh >> /root/.agents-backup/backup.log 2>&1`
    Если копия однажды не сохранится, владелец получит сообщение от твоего бота.
    Общая папка команды (общая память, доска задач) попадает в копию сама, если это
    `~/second-brain`. Если у команды общая папка называется иначе — добавь в эту же

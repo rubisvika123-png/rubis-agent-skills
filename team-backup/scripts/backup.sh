@@ -110,13 +110,37 @@ if [ -d "$GB" ]; then
   copy "${TB_GROK_CONFIG:-/etc/grok-team.json}" "grok/grok-team.json"
 fi
 
+# Agents on Google (Antigravity) — 22.12.2026: schedules/reminders in google-bridge/state-*,
+# team settings in /etc/google-team.json, agent-memory and skills in google-team/*.
+# Bridge *.env files and ~/.gemini/antigravity-cli tokens are never copied.
+GGB="${TB_GOOGLE_BRIDGE:-$H/google-bridge}"
+if [ -d "$GGB" ]; then
+  for st in "$GGB"/state-*/; do
+    [ -d "$st" ] || continue
+    n="$(basename "$st")"; agents+=("google:${n#state-}")
+    for f in schedules.jsonl reminders.jsonl reminders.json tasks.jsonl; do copy "$st$f" "google/bridge/$n/$f"; done
+  done
+  copy "${TB_GOOGLE_CONFIG:-/etc/google-team.json}" "google/google-team.json"
+fi
+GGT="${TB_GOOGLE_TEAM:-$H/google-team}"
+if [ -d "$GGT" ]; then
+  for ag in "$GGT"/*/; do
+    [ -d "$ag" ] || continue
+    n="$(basename "$ag")"
+    [ "$n" = "shared" ] && continue
+    for sub in agent-memory materials .agents/skills skills; do copy "$ag$sub/" "google/team/$n/$sub/"; done
+  done
+fi
+copy "$H/.agents/skills/" "google/shared-skills/"
+copy "$H/.gemini/config/skills/" "google/gemini-skills/"
+
 # Schedules: cron and services that keep agents alive.
 if [ "${TB_SKIP_SYSTEM:-0}" != 1 ]; then
   mkdir -p "$SNAP/system"
   crontab -l > "$SNAP/system/crontab.txt" 2>/dev/null || true
   for u in /etc/systemd/system/*.service /etc/systemd/system/*.timer "$H"/.config/systemd/user/*.service "$H"/.config/systemd/user/*.timer; do
     [ -f "$u" ] || continue
-    grep -qE "$H/|hermes|agent|claude|watchdog|grok" "$u" 2>/dev/null || continue
+    grep -qE "$H/|hermes|agent|claude|watchdog|grok|google|limit-warn" "$u" 2>/dev/null || continue
     copy "$u" "system/units/$(basename "$u")"
   done
 fi
@@ -129,7 +153,7 @@ fi
   echo
   echo "Секретов здесь НЕТ. При восстановлении понадобятся заново:"
   echo "- токен бота каждого агента (@BotFather → /mybots → бот → API Token)"
-  echo "- вход в Claude (и в ChatGPT, если есть агенты на Hermes)"
+  echo "- вход в ваш движок (Google Antigravity / Claude / Grok / ChatGPT)"
   echo "- ключи сервисов (GitHub-токен и другие), которые агенты просили раньше"
 } > "$SNAP/MANIFEST.txt"
 

@@ -23,6 +23,20 @@ if [ -d "$SNAP/agents" ]; then
 fi
 [ -d "$SNAP/claude" ] && put "$SNAP/claude/" "$H/.claude/"
 [ -d "$SNAP/hermes" ] && put "$SNAP/hermes/" "$H/.hermes/"
+if [ -d "$SNAP/google/bridge" ]; then
+  for st in "$SNAP"/google/bridge/state-*/; do
+    [ -d "$st" ] || continue
+    put "$st" "$H/google-bridge/$(basename "$st")/"
+  done
+fi
+if [ -d "$SNAP/google/team" ]; then
+  for ag in "$SNAP"/google/team/*/; do
+    [ -d "$ag" ] || continue
+    put "$ag" "$H/google-team/$(basename "$ag")/"
+  done
+fi
+[ -d "$SNAP/google/shared-skills" ] && put "$SNAP/google/shared-skills/" "$H/.agents/skills/"
+[ -d "$SNAP/google/gemini-skills" ] && put "$SNAP/google/gemini-skills/" "$H/.gemini/config/skills/"
 if [ -d "$SNAP/shared" ]; then
   for d in "$SNAP"/shared/*/; do put "$d" "$H/$(basename "$d")/"; done
 fi
