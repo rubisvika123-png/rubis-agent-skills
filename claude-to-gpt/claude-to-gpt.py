@@ -6,7 +6,7 @@ Same recipe we ran on ourselves on 29.10 (техспец, Лиза, монтаж
   SOUL.md  = CLAUDE.md (+ USER.md, rules.md) + «довожу до конца» + «долгая память» + memory index
   .env     = the agent's own bot token + allowlist, so the client keeps talking to the same bot
   recipes  = skill task-recipes: the agent writes one explicit recipe per typical task (GPT is literal, 09.11)
-  config   = gpt-5.6-sol for the techspec, gpt-6.2-sol for the rest, reasoning high (tech, marketer) / medium (others), 150 turns, compression cap 120k (tail 8), side calls (compression, self-review) on gpt-5.6-luna, steer, the agent's skills dirs
+  config   = gpt-6.2-sol for all agents (OpenAI removed gpt-5.6-sol from ChatGPT Codex on 28.12), reasoning high (tech, marketer) / medium (others), 150 turns, compression cap 120k (tail 8), side calls (compression, self-review) on gpt-5.6-luna, steer, the agent's skills dirs
 
 Run it as the agent's OS user on the agent's own server, after Hermes is installed.
 Dry run by default (prints the plan); --apply writes the profile. It never starts the
@@ -20,7 +20,7 @@ import argparse, hashlib, urllib.request, glob, json, os, re, shutil, subprocess
 
 import yaml
 
-TECH_MODEL = "gpt-5.6-sol"  # 19.11 (Вика): techspec only — on our test it matched 6.2-sol, faster, fewer tokens
+TECH_MODEL = "gpt-6.2-sol"  # 28.12 (Вика): OpenAI removed gpt-5.6-sol from ChatGPT Codex; all agents use gpt-6.2-sol
 MAIN_MODEL = "gpt-6.2-sol"  # everyone else (marketer got smarter on 6.2, Ольга Мирай 18.11)
 LIGHT_MODEL = "gpt-5.6-luna"  # same ChatGPT subscription, cheaper/faster tier for side calls
 # 20.11 (Лаптев): rules + tools + memory leave ~45-63k after every compression; an 80k cap gave only
@@ -1255,7 +1255,7 @@ def _role_name(agent_dir, profile):
 
 
 def model_for(agent_dir, profile):
-    """Techspec on gpt-5.6-sol, everyone else on gpt-6.2-sol (Vika 19.11)."""
+    """All agents on gpt-6.2-sol (28.12, Vika: OpenAI removed gpt-5.6-sol from ChatGPT Codex)."""
     return TECH_MODEL if TECH_ONLY.search(_role_name(agent_dir, profile)) else MAIN_MODEL
 
 
